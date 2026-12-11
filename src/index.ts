@@ -120,7 +120,18 @@ const getStringTruncatedWidth = ( input: string, truncationOptions: TruncationOp
         widthExtra = lengthExtra * BLOCK_WIDTH;
 
         if ( ( width + widthExtra ) > truncationLimit ) {
-          truncationIndex = Math.min ( truncationIndex, index + Math.floor ( ( truncationLimit - width ) / BLOCK_WIDTH ) );
+          const fit = Math.floor ( ( truncationLimit - width ) / BLOCK_WIDTH );
+          let offset = index + fit;
+
+          if ( BLOCK_RE === CJKT_WIDE_RE && lengthExtra !== BLOCK_RE.lastIndex - index && fit > 0 ) {
+            // Width counts code points, but the returned offset is used with String#slice.
+            offset = index;
+            for ( let point = 0; point < fit; point++ ) {
+              offset += ( input.codePointAt ( offset ) || 0 ) > 0xFFFF ? 2 : 1;
+            }
+          }
+
+          truncationIndex = Math.min ( truncationIndex, offset );
         }
 
         if ( ( width + widthExtra ) > LIMIT ) {

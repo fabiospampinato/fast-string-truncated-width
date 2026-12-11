@@ -273,6 +273,17 @@ describe ( 'Fast String Width', () => {
 
     });
 
+    it ( 'truncates supplementary-plane CJK characters at UTF-16 boundaries', t => {
+
+      t.is ( getTruncated ( '𠮷野家', { limit: 4, ellipsis: '…' } ), '𠮷…' );
+      t.is ( getTruncated ( '𠮷野家', { limit: 5, ellipsis: '…' } ), '𠮷野…' );
+      t.is ( getTruncated ( '野𠮷家野', { limit: 6, ellipsis: '…' } ), '野𠮷…' );
+      t.is ( getTruncated ( 'a𠀀𠀀𠀀', { limit: 5 } ), 'a𠀀𠀀' );
+      t.is ( getTruncated ( '𠀀𠀀𠀀', { limit: 1 } ), '' );
+      t.is ( getTruncated ( '𠀀𠀀𠀀', { limit: 6 } ), '𠀀𠀀𠀀' );
+
+    });
+
     it ( 'supports emoji characters', t => {
 
       t.is ( getTruncated ( '👶👶🏽', { limit: 10, ellipsis: '…' } ), '👶👶🏽' );
